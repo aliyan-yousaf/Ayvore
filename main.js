@@ -140,6 +140,11 @@ if(form){
  };
 }
 
+/* footer: desktop par links hamesha khule, mobile par + se khulte hain */
+const fm=matchMedia("(min-width:901px)"),fcols=$$(".footer details.fcol");
+const fsync=()=>fcols.forEach(d=>d.open=fm.matches);fsync();fm.addEventListener("change",fsync);
+fcols.forEach(d=>$("summary",d).addEventListener("click",e=>{if(fm.matches)e.preventDefault()}));
+
 /* FAQ search */
 const fq=$("#faq-search");
 if(fq)fq.oninput=()=>{const t=fq.value.toLowerCase();let n=0;$$(".faq details").forEach(d=>{d.hidden=!d.textContent.toLowerCase().includes(t);if(!d.hidden)n++});$$(".faq-group").forEach(g=>g.hidden=!$("details:not([hidden])",g));$("#faq-none").hidden=n>0};
