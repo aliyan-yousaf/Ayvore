@@ -5,6 +5,6 @@ const STORE = {
   email: "yaliyan786@gmail.com",
   address: "Shop address coming soon — please WhatsApp us before visiting", // <-- APNA SHOP ADDRESS YAHAN LIKHEIN
   mapQuery: "Pakistan",                  // <-- Google Maps wala poora address ya "lat,lng"
-  hours: "Monday – Saturday, 11:00 AM – 9:00 PM",
+  hours: "Daily, 8:00 AM – 12:00 AM (midnight)",
   advance: 300                           // COD confirmation advance (PKR)
 };

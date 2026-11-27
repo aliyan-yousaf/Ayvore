@@ -18,7 +18,7 @@ LAUNCH SE PEHLE ZAROOR
    Banner aur category photos HTML files ke andar links se lagi hain.
    Agar koi photo load na ho to uski jagah logo nazar aa sakta hai.
 4. Policies check karein (ye draft hain, apne business ke mutabiq badlein):
-   advance bill mein adjust hota hai | dispatch 1–2 din | delivery 3–6 din | exchange 7 din |
+   advance bill mein adjust hota hai | dispatch 1–2 din | delivery 3–6 din | exchange sirf masla hone par, 3 din |
    refund 3–5 din | dispatch se pehle cancel par advance wapis |
    dispatch ke baad cancel/refuse par advance rakha ja sakta hai |
    approved claim ka return courier kharcha AYVORÉ ka | delivery charges WhatsApp par bataye jate hain |

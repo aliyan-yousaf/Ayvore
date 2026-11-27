@@ -50,7 +50,17 @@ if(hero){
 /* reviews */
 const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
 const review=r=>{const pr=typeof PRODUCTS!=="undefined"&&PRODUCTS.find(x=>x.id===r.pid);return `<article class="review"><div class="stars" role="img" aria-label="${r.stars} out of 5">${stars(r.stars)}</div><p>${r.text}</p><div class="rev-by"><span class="av" aria-hidden="true">${r.name[0]}</span><div><b>${r.name}</b><small>${r.city}${pr?" · "+pr.name:""}</small></div></div></article>`};
-if(typeof REVIEWS!=="undefined")$$("[data-reviews=home]").forEach(el=>el.innerHTML=REVIEWS.filter(r=>r.home).slice(0,6).map(review).join(""));
+const slider=(el,list)=>{
+ el.innerHTML=`<div class="rev-track" tabindex="0" aria-label="Customer reviews">${list.map(review).join("")}</div><div class="rev-ctrl"><button type="button" class="rp" aria-label="Previous review">‹</button><span class="rc"></span><button type="button" class="rn" aria-label="Next review">›</button></div>`;
+ const tr=$(".rev-track",el),rc=$(".rc",el);
+ const step=()=>{const c=tr.firstElementChild;return c.offsetWidth+20};
+ const upd=()=>{const i=Math.round(tr.scrollLeft/step())+1;rc.textContent=Math.min(i,list.length)+" / "+list.length};
+ const next=()=>{if(tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-6)tr.scrollTo({left:0,behavior:"smooth"});else tr.scrollBy({left:step(),behavior:"smooth"})};
+ $(".rn",el).onclick=next;$(".rp",el).onclick=()=>tr.scrollBy({left:-step(),behavior:"smooth"});
+ tr.addEventListener("scroll",upd,{passive:true});upd();
+ if(!matchMedia("(prefers-reduced-motion:reduce)").matches){let t,stop=false;const go=()=>{clearInterval(t);if(!stop)t=setInterval(next,5500)};["mouseenter","touchstart","focusin"].forEach(ev=>el.addEventListener(ev,()=>{stop=true;clearInterval(t)},{passive:true}));["mouseleave","focusout"].forEach(ev=>el.addEventListener(ev,()=>{stop=false;go()}));go()}
+};
+if(typeof REVIEWS!=="undefined")$$("[data-reviews=home]").forEach(el=>slider(el,REVIEWS));
 
 /* product cards */
 const card=p=>`<article class="card">
@@ -97,18 +107,18 @@ if(pv){
     <div class="summary"><div><span>Order value</span><b id="s-total"></b></div><div><span>Pay now (advance)</span><b>${rs(STORE.advance)}</b></div><div><span>Balance on delivery*</span><b id="s-bal"></b></div><small>*Advance is adjusted in your bill. Delivery charges, if any, are told to you on WhatsApp before you pay.</small></div>
     <a id="buy" class="btn btn-wa btn-block" target="_blank" rel="noopener">Shop Now on WhatsApp</a>
     <a class="btn btn-line btn-block" href="tel:+${STORE.whatsapp}">Call ${STORE.phone}</a>
-    <ul class="trust-mini"><li>Order confirmed by a real person</li><li>7-day exchange for faults</li><li>Pay the balance at your door</li></ul>
+    <ul class="trust-mini"><li>Order confirmed by a real person</li><li>3-day exchange for faults</li><li>Pay the balance at your door</li></ul>
    </div></div>
   <div class="acc">
    <details open><summary>Description</summary><p>${p.desc} Each order is checked before dispatch. Ask us on WhatsApp for current photos or a short video of this watch, plus its exact size and colour.</p></details>
    <details><summary>How to order with Cash on Delivery</summary><ol><li>Tap <b>Shop Now on WhatsApp</b> and send the ready-made message with your address.</li><li>We confirm availability, total and delivery time.</li><li>Send the Rs ${STORE.advance} advance using the account details shared on our official WhatsApp.</li><li>Your order is confirmed and dispatched. Pay the balance on delivery.</li></ol></details>
-   <details><summary>Delivery, exchange &amp; care</summary><p>Estimated delivery is 3–6 working days within Pakistan. Report damage, a wrong item or a fault within 7 days. Keep your watch away from water, perfume and strong magnets. See our <a href="shipping-policy.html">Shipping</a> and <a href="return-policy.html">Return &amp; Exchange</a> policies.</p></details>
+   <details><summary>Delivery, exchange &amp; care</summary><p>Estimated delivery is 3–6 working days within Pakistan. Report damage, a wrong item or a fault within 3 days. Exchange is only for a real problem: a watch that matches your order and works properly cannot be returned. Keep your watch away from water, perfume and strong magnets. See our <a href="shipping-policy.html">Shipping</a> and <a href="return-policy.html">Return &amp; Exchange</a> policies.</p></details>
   </div>
-  <section class="pdp-reviews" id="pdp-reviews" hidden><div class="head"><span class="eyebrow">Customer reviews</span><h2>Customers ki raaye</h2></div><div class="reviews-grid" id="pdp-rev-grid"></div></section>
+  <section class="pdp-reviews" id="pdp-reviews" hidden><div class="head"><span class="eyebrow">Customer reviews</span><h2>Customers ki raaye</h2></div><div class="rev-slider" id="pdp-rev-grid"></div></section>
   <div class="sticky-buy"><div><b>${p.name}</b><span id="st-total"></span></div><a id="buy2" class="btn btn-wa" target="_blank" rel="noopener">Shop Now</a></div>`;
   let n=1;const up=()=>{$("#qty").textContent=n;$("#s-total").textContent=$("#st-total").textContent=rs(p.price*n);$("#s-bal").textContent=rs(p.price*n-STORE.advance);$("#buy").href=$("#buy2").href=wa(orderMsg(p,n))};
   $$("[data-q]",pv).forEach(b=>b.onclick=()=>{n=Math.min(10,Math.max(1,n+ +b.dataset.q));up()});up();
-  if(typeof REVIEWS!=="undefined"){const own=REVIEWS.filter(r=>r.pid===p.id),oth=REVIEWS.filter(r=>r.pid!==p.id&&(PRODUCTS.find(x=>x.id===r.pid)||{}).cat===p.cat),l=own.concat(oth).slice(0,3);if(l.length){$("#pdp-rev-grid").innerHTML=l.map(review).join("");$("#pdp-reviews").hidden=false}}
+  if(typeof REVIEWS!=="undefined"){const own=REVIEWS.filter(r=>r.pid===p.id),oth=REVIEWS.filter(r=>r.pid!==p.id&&(PRODUCTS.find(x=>x.id===r.pid)||{}).cat===p.cat),l=own.concat(oth).slice(0,6);if(l.length){$("#pdp-reviews").hidden=false;slider($("#pdp-rev-grid"),l)}}
   const box=$(".main-img",pv),mi=$("#main-img");
   box.onmousemove=e=>{const r=box.getBoundingClientRect();mi.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`};
   box.onclick=()=>box.classList.toggle("zoom");
